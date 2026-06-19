@@ -1,0 +1,15 @@
+# Ignore everything
+*
+
+# But allow directories so Git can traverse them
+!*/
+
+# Allow only Python files
+!*.py
+
+# Also allow .gitignore itself
+!.gitignore
+
+# Optionally allow other essential files (uncomment if needed)
+# !README.md
+# !requirements.txt
