@@ -143,7 +143,7 @@ python rendezvous_all_models_suite.py \
 Demo 
 
 <p align="center">
-  <img src="all_models_rendezvous.gif" alt="All successful rendezvous models" width="900">
+  <img src="successful_models_rendezvous.gif" alt="All successful rendezvous models" width="900">
   <br><br>
   <img src="bh_rendezvous_success.gif" alt="Successful rendezvous simulation" width="900">
 </p>
