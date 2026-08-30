@@ -1,53 +1,159 @@
-# 🛰️ Formation-Flight-RL
+# Spacecraft Rendezvous Training and Visualization
 
-**Reinforcement learning for low-thrust spacecraft rendezvous and formation flying.**
+A Python project for training, evaluating, and visualizing a chaser spacecraft approaching a moving follower in a relative-orbit simulation.
 
-This repository implements a `gym`-compatible environment in which a chaser satellite learns a continuous-thrust control policy to rendezvous with a target on a nearby orbit. The agent is trained with modern RL algorithms (PPO and SAC via Stable-Baselines3), using a curriculum that increases task difficulty over the course of training.
+<p align="center">
+  <img src="all_models_rendezvous.gif" alt="Animated spacecraft rendezvous comparison" width="900">
+</p>
 
----
+The repository includes reusable training scripts, saved model checkpoints, comparison tools, an animated demonstration, a final-frame image, and machine-readable rollout results.
 
-## Overview
+## Highlights
 
-Formation flying and rendezvous & proximity operations (RPO) require a controller that can steer a chaser satellite from an arbitrary relative state to a target state — safely, fuel-efficiently, and under the influence of orbital relative dynamics. This project frames that problem as a continuous-control reinforcement learning task, built around a custom environment that exposes the standard Gym `reset()` / `step()` interface expected by Stable-Baselines3.
+- Train curriculum and non-curriculum policies.
+- Evaluate several saved models in the same rendezvous scenario.
+- Compare chaser trajectories, position error, and velocity error.
+- Export an animated GIF, a high-resolution final frame, and a JSON report.
+- Train optional SAC or PPO checkpoints with Stable-Baselines3.
+- Reproduce runs with a configurable random seed.
 
-Training difficulty ramps up over time: the agent starts with easier configurations (small separations, loose precision requirements) and progresses toward the full rendezvous task as it demonstrates competence. This staged approach helps avoid the sparse-reward problem that comes with dropping an agent straight into the hardest version of a task.
+## Repository contents
 
----
+| File | Purpose |
+|---|---|
+| `rendezvous_all_models_suite.py` | Main training, evaluation, and comparison entry point. |
+| `rendezvous_success_visualization.py` | Creates rendezvous animations and can load optional SAC/PPO checkpoints. |
+| `train_curriculum_sb3_template.py` | Standalone Stable-Baselines3 training script. |
+| `curriculum_policy.pt` | Saved curriculum-policy checkpoint. |
+| `non_curriculum_policy.pt` | Saved non-curriculum-policy checkpoint. |
+| `all_models_rendezvous.gif` | Animated comparison of successful models. |
+| `all_models_rendezvous_final.png` | Final high-resolution visualization frame. |
+| `all_models_rollout_report.json` | Evaluation summary for every tested model. |
+| `rl.py` | Original experimental code. |
+| `rl_test.py` | Original testing and development code. |
+| `run_rl.py` | Original training entry point. |
 
-## ✨ Key Features
+## Requirements
 
-- 🔁 A modular environment with pluggable components — dynamics, reward shaping, and success/failure criteria — that can each be iterated on independently
-- 🎓 Curriculum learning that scales task difficulty as training progresses
-- 🧮 State normalization for stable policy learning
-- 🤖 Training scripts for both **PPO** and **SAC**
-- 📊 Built-in plotting for trajectories, reward breakdowns, and curriculum progress
+The main comparison suite requires:
 
----
+- Python 3.10 or newer
+- NumPy
+- SciPy
+- Matplotlib
+- Pillow
+- PyTorch
 
-## 🚀 Getting Started
-
-### Install
+Create a virtual environment and install the dependencies:
 
 ```bash
-pip install stable-baselines3 gymnasium shimmy numpy scipy matplotlib
+python -m venv .venv
+
+# Linux or macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+# .venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+pip install numpy scipy matplotlib pillow torch
 ```
 
-From there, the environment can be instantiated and trained with either PPO or SAC using Stable-Baselines3's standard training workflow.
+For the optional Stable-Baselines3 scripts, also install:
 
----
+```bash
+pip install stable-baselines3 gymnasium shimmy
+```
 
-## 📊 Results & Visualization
+## Quick start
 
-The repo includes plotting utilities to inspect training and rollout behavior:
+### Recreate the animation from the bundled checkpoints
 
-- **Chaser position / velocity vs. time** — per-axis trajectory plots for evaluation rollouts
-- **Reward component evolution** — how different reward contributions evolve over an episode
-- **Adaptive reward weight logging** — how curriculum-driven weighting terms shift over training
-- **State distribution per curriculum stage** — useful for sanity-checking the curriculum sampler
+Run this command from the repository root:
+
+```bash
+python rendezvous_all_models_suite.py \
+  --mode visualize \
+  --output-dir . \
+  --seed 0
+```
 
 
----
+```bash
+python rendezvous_success_visualization.py --help
+```
 
-## 📄 License
+## Generated outputs
 
+### Animation
+
+`all_models_rendezvous.gif` shows the moving follower, the chaser trajectories, and the error histories for the successful models.
+
+### Final frame
+
+<p align="center">
+  <img src="all_models_rendezvous_final.png" alt="Final spacecraft rendezvous comparison frame" width="900">
+</p>
+
+### Evaluation report
+
+`all_models_rollout_report.json` records, for each evaluated model:
+
+- success status;
+- capture time;
+- final position error;
+- final velocity error;
+- accumulated delta-v estimate;
+- failure reason, when applicable.
+
+Example:
+
+```json
+{
+  "name": "Curriculum neural policy",
+  "success": true,
+  "success_time_pretty": "1h 35m",
+  "final_position_error_m": 0.718351,
+  "final_velocity_error_mps": 0.002152909,
+  "delta_v_mps": 1.084519,
+  "failure_reason": null
+}
+```
+
+## Bundled example results
+
+The following values come from the included example scenario and should not be treated as a general benchmark.
+
+| Model | Success | Capture time | Final position error | Final velocity error | Delta-v estimate |
+|---|---:|---:|---:|---:|---:|
+| HCW full-state LQR | Yes | 1 h 52 min | 0.735760 m | 0.001490569 m/s | 1.096110 m/s |
+| Curriculum neural policy | Yes | 1 h 35 min | 0.718351 m | 0.002152909 m/s | 1.084519 m/s |
+| Non-curriculum neural policy | Yes | 1 h 56 min | 0.862589 m | 0.001964101 m/s | 1.411738 m/s |
+
+## Reproducibility
+
+Use the same checkpoint files, command-line arguments, output directory, and seed when reproducing a run:
+
+```bash
+python rendezvous_all_models_suite.py \
+  --mode all \
+  --output-dir outputs \
+  --seed 0
+```
+Demo 
+
+<p align="center">
+  <img src="all_models_rendezvous.gif" alt="All successful rendezvous models" width="900">
+  <br><br>
+  <img src="bh_rendezvous_success.gif" alt="Successful rendezvous simulation" width="900">
+</p>
+
+
+## Checkpoint compatibility
+
+Use checkpoints with the script and configuration that created them. A checkpoint trained with different observation dimensions, action dimensions, scaling, or library versions may not load correctly.
+
+
+
+## License
 
