@@ -45,10 +45,9 @@ The repo includes plotting utilities to inspect training and rollout behavior:
 - **Adaptive reward weight logging** — how curriculum-driven weighting terms shift over training
 - **State distribution per curriculum stage** — useful for sanity-checking the curriculum sampler
 
-> Add generated plots or a short GIF of a rollout here once available — it makes a big difference for anyone skimming the repo.
 
 ---
 
 ## 📄 License
 
-Add a license (MIT/Apache-2.0 are common choices for research code) before making the repo public, if not already present.
+
