@@ -1,6 +1,53 @@
 # Spacecraft Rendezvous Training and Visualization
+## Problem formulation and state space
+
+This project considers a **close-proximity spacecraft rendezvous problem**.
+A chaser spacecraft begins with a position and velocity offset relative to a
+follower spacecraft. The objective is to bring the chaser close to the
+follower while also matching its velocity, so that the two spacecraft remain
+near one another instead of merely crossing paths.
+
+The problem is expressed in the follower-centered
+**Radial–Tangential–Normal (RTN)** frame, also commonly called the
+local-vertical/local-horizontal frame. All quantities therefore describe the
+motion of the chaser **relative to the follower**.
+
+### State space
+
+The state is a six-dimensional relative state vector:
+
+$$
+\mathbf{s}_t =
+\begin{bmatrix}
+x_t & y_t & z_t & v_{x,t} & v_{y,t} & v_{z,t}
+\end{bmatrix}^{\mathsf T}
+\in \mathbb{R}^{6}.
+$$
+
+| State component | Meaning | Unit |
+|---|---|---|
+| $x$ | Radial separation between the chaser and follower | m |
+| $y$ | Along-track separation | m |
+| $z$ | Cross-track separation | m |
+| $v_x$ | Relative radial velocity | m/s |
+| $v_y$ | Relative along-track velocity | m/s |
+| $v_z$ | Relative cross-track velocity | m/s |
+
+The rendezvous target is the zero relative state:
+
+$$
+\mathbf{s}_{\mathrm{target}} =
+\begin{bmatrix}
+0 & 0 & 0 & 0 & 0 & 0
+\end{bmatrix}^{\mathsf T}.
+$$
+
+Reaching this state means that the chaser is colocated with the follower and
+has matched its relative velocity.
+
 
 A Python project for training, evaluating, and visualizing a chaser spacecraft approaching a moving follower in a relative-orbit simulation.
+
 
 <p align="center">
   <img src="all_models_rendezvous.gif" alt="Animated spacecraft rendezvous comparison" width="900">
